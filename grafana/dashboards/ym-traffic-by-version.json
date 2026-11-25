@@ -8,7 +8,7 @@
   "spec": {
     "uid": "ym-traffic-by-version",
     "title": "YM Service Traffic by Version",
-    "description": "Share of observed YM HTTP requests handled by the selected app version, relative to all YM instances.",
+    "description": "Share of observed YM HTTP requests handled by the selected app version, relative to all YM instances. Requests to /ping are excluded.",
     "schemaVersion": 41,
     "version": 1,
     "editable": true,
@@ -49,8 +49,8 @@
       {
         "id": 1,
         "type": "stat",
-        "title": "Version traffic share for selected range",
-        "description": "Requests handled by all instances of the selected version divided by requests handled by all YM instances over the selected time range. No data is shown if there is no measured traffic.",
+        "title": "Current version traffic share",
+        "description": "Share of the latest measured request rate across all YM instances handled by the selected version. The rate uses the two latest counter samples per series within a 2-minute lookback, at the end of the dashboard time range (now by default). No data is shown if there is no measured traffic.",
         "datasource": { "type": "prometheus", "uid": "${datasource}" },
         "gridPos": { "h": 5, "w": 24, "x": 0, "y": 0 },
         "fieldConfig": {
@@ -69,7 +69,7 @@
             "editorMode": "code",
             "instant": true,
             "range": false,
-            "expr": "100 * (sum(increase(ym_http_requests_total{job=\"ym-service\", app_vesion=\"$app_version\"}[$__range])) or vector(0)) / (sum(increase(ym_http_requests_total{job=\"ym-service\"}[$__range])) > 0)"
+            "expr": "100 * (sum(irate(ym_http_requests_total{job=\"ym-service\", app_vesion=\"$app_version\", route!=\"/ping\"}[2m])) or vector(0)) / (sum(irate(ym_http_requests_total{job=\"ym-service\", route!=\"/ping\"}[2m])) > 0)"
           }
         ]
       },
@@ -101,7 +101,7 @@
             "instant": false,
             "range": true,
             "legendFormat": "Version total",
-            "expr": "100 * (sum(rate(ym_http_requests_total{job=\"ym-service\", app_vesion=\"$app_version\"}[$__rate_interval])) or vector(0)) / (sum(rate(ym_http_requests_total{job=\"ym-service\"}[$__rate_interval])) > 0)"
+            "expr": "100 * (sum(rate(ym_http_requests_total{job=\"ym-service\", app_vesion=\"$app_version\", route!=\"/ping\"}[$__rate_interval])) or vector(0)) / (sum(rate(ym_http_requests_total{job=\"ym-service\", route!=\"/ping\"}[$__rate_interval])) > 0)"
           },
           {
             "refId": "B",
@@ -110,7 +110,7 @@
             "instant": false,
             "range": true,
             "legendFormat": "{{instance}}",
-            "expr": "100 * sum by (instance) (rate(ym_http_requests_total{job=\"ym-service\", app_vesion=\"$app_version\"}[$__rate_interval])) / on() group_left() (sum(rate(ym_http_requests_total{job=\"ym-service\"}[$__rate_interval])) > 0)"
+            "expr": "100 * sum by (instance) (rate(ym_http_requests_total{job=\"ym-service\", app_vesion=\"$app_version\", route!=\"/ping\"}[$__rate_interval])) / on() group_left() (sum(rate(ym_http_requests_total{job=\"ym-service\", route!=\"/ping\"}[$__rate_interval])) > 0)"
           }
         ]
       }

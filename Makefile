@@ -36,8 +36,16 @@ run-kube:
 	helm upgrade --install vector vector/vector -f helm/vector-values.yml
 	helm upgrade --install vmsingle vm/victoria-metrics-single -f helm/vmsingle-values.yml
 	$(MAKE) run-kube-grafana
-	helm upgrade --install alertmanager prometheus-community/alertmanager -f helm/alertmanager-values.yml 
-	helm upgrade --install vmalert vm/victoria-metrics-alert --namespace default --values helm/vmalert-values.yml
+	# helm upgrade --install alertmanager prometheus-community/alertmanager -f helm/alertmanager-values.yml 
+	# helm upgrade --install vmalert vm/victoria-metrics-alert --namespace default --values helm/vmalert-values.yml
+
+.PHONY: install-envoy
+install-envoy:
+	helm install eg oci://docker.io/envoyproxy/gateway-helm --version v1.10.0 -n envoy-gateway-system --create-namespace
+
+.PHONY: uninstall-envoy
+uninstall-envoy:
+	helm uninstall eg -n envoy-gateway-system
 
 .PHONY: run-kube-grafana
 run-kube-grafana: sync-grafana-dashboards
@@ -50,8 +58,8 @@ sync-grafana-dashboards:
 
 .PHONY: stop-kube
 stop-kube:
-	helm uninstall vmalert
-	helm uninstall alertmanager
+	# helm uninstall vmalert
+	# helm uninstall alertmanager
 	helm uninstall grafana
 	kubectl delete configmap ym-grafana-dashboards --ignore-not-found
 	helm uninstall vmsingle
