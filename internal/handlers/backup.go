@@ -18,7 +18,7 @@ type BackupHandlers struct {
 }
 
 func (h BackupHandlers) Backup(w http.ResponseWriter, r *http.Request, params api.BackupParams) {
-	ok := requireSuperuser(w, r, h.authService)
+	ok := requireSuperuser(w, r, h.authService, h.logger)
 	if !ok {
 		return
 	}
@@ -48,7 +48,7 @@ func (h BackupHandlers) Backup(w http.ResponseWriter, r *http.Request, params ap
 func (h BackupHandlers) GetBackupStatus(
 	w http.ResponseWriter, r *http.Request, backupID string,
 ) {
-	ok := requireSuperuser(w, r, h.authService)
+	ok := requireSuperuser(w, r, h.authService, h.logger)
 	if !ok {
 		return
 	}
@@ -85,7 +85,7 @@ func (h BackupHandlers) DownloadBackupHead(
 func (h BackupHandlers) serveBackupArchive(
 	w http.ResponseWriter, r *http.Request, backupID string,
 ) {
-	ok := requireSuperuser(w, r, h.authService)
+	ok := requireSuperuser(w, r, h.authService, h.logger)
 	if !ok {
 		return
 	}
@@ -119,7 +119,7 @@ func (h BackupHandlers) serveBackupArchive(
 }
 
 func (h BackupHandlers) Restore(w http.ResponseWriter, r *http.Request) {
-	ok := requireSuperuser(w, r, h.authService)
+	ok := requireSuperuser(w, r, h.authService, h.logger)
 	if !ok {
 		return
 	}
@@ -138,7 +138,7 @@ func (h BackupHandlers) Restore(w http.ResponseWriter, r *http.Request) {
 func (h BackupHandlers) GetRestoreStatus(
 	w http.ResponseWriter, r *http.Request, restoreID string,
 ) {
-	ok := requireSuperuser(w, r, h.authService)
+	ok := requireSuperuser(w, r, h.authService, h.logger)
 	if !ok {
 		return
 	}

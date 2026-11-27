@@ -34,6 +34,10 @@ func (a AuthService) Register(
 	ctx context.Context, user api.UserAuth,
 ) (api.TokenResponse, error) {
 	hashed, salt, params := utils.HashPassword(user.Password)
+	// due to the race condition in db
+	// we could create multiple superuser accounts
+	// but we expect, that admin won't share server info
+	// until he has created an account
 	createdUser, err := a.repo.CreateUserWithInitialRole(ctx, repository.CreateAuthUserParams{
 		Username:           user.Username,
 		Password:           hashed,

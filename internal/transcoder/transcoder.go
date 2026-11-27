@@ -72,6 +72,9 @@ func (t *Transcoder) StartListener(ctx context.Context) {
 }
 
 func (t *Transcoder) checkAndLaunchWorker(ctx context.Context) {
+	// if we're having multiple instances of this app
+	// local atomic.Bool doesn't help us
+	// in this case we should use atomic fetch from db
 	if t.isWorkerStarted.CompareAndSwap(false, true) {
 		go t.startWorker(ctx)
 	}

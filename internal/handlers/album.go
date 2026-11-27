@@ -63,7 +63,7 @@ func (h AlbumHandlers) GetAlbum(w http.ResponseWriter, r *http.Request, albumId 
 }
 
 func (h AlbumHandlers) UpdateAlbum(w http.ResponseWriter, r *http.Request, albumId int32) {
-	if !requireSuperuser(w, r, h.authService) {
+	if !requireSuperuser(w, r, h.authService, h.logger) {
 		return
 	}
 
@@ -98,7 +98,7 @@ func (h AlbumHandlers) UpdateAlbum(w http.ResponseWriter, r *http.Request, album
 }
 
 func (h AlbumHandlers) DeleteAlbum(w http.ResponseWriter, r *http.Request, albumId int32) {
-	ok := requireSuperuser(w, r, h.authService)
+	ok := requireSuperuser(w, r, h.authService, h.logger)
 	if !ok {
 		return
 	}
@@ -117,7 +117,7 @@ func (h AlbumHandlers) DeleteAlbum(w http.ResponseWriter, r *http.Request, album
 func (h AlbumHandlers) DeleteTrackFromAlbum(
 	w http.ResponseWriter, r *http.Request, albumId int32, trackId int32,
 ) {
-	ok := requireSuperuser(w, r, h.authService)
+	ok := requireSuperuser(w, r, h.authService, h.logger)
 	if !ok {
 		return
 	}
@@ -136,7 +136,7 @@ func (h AlbumHandlers) DeleteTrackFromAlbum(
 func (h AlbumHandlers) PutTrackToAlbum(
 	w http.ResponseWriter, r *http.Request, albumId int32, trackId int32,
 ) {
-	ok := requireSuperuser(w, r, h.authService)
+	ok := requireSuperuser(w, r, h.authService, h.logger)
 	if !ok {
 		return
 	}

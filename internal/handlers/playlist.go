@@ -233,7 +233,7 @@ func (h PlaylistHandlers) RevokePlaylist(w http.ResponseWriter, r *http.Request,
 
 func (h PlaylistHandlers) DeletePlaylistCover(w http.ResponseWriter, r *http.Request, playlistId int32) {
 	userID, _ := requireAuthenticatedUserID(w, r)
-	err := h.playlistService.DeleteCover(r.Context(), playlistId, userID)
+	err := h.playlistService.DeleteCover(r.Context(), userID, playlistId)
 	if err != nil {
 		MustWriteError(
 			w, http.StatusInternalServerError,
@@ -265,7 +265,10 @@ func (h PlaylistHandlers) GetPlaylistCover(w http.ResponseWriter, r *http.Reques
 }
 
 func (h PlaylistHandlers) UploadPlaylistCover(w http.ResponseWriter, r *http.Request, playlistId int32) {
-	userID, _ := requireAuthenticatedUserID(w, r)
+	userID, ok := requireAuthenticatedUserID(w, r)
+	if !ok {
+		return
+	}
 	err := h.playlistService.UploadCover(r.Context(), userID, playlistId, r.Body)
 	if err != nil {
 		if _, ok := errors.AsType[service.ErrNotFound](err); ok {
@@ -278,6 +281,7 @@ func (h PlaylistHandlers) UploadPlaylistCover(w http.ResponseWriter, r *http.Req
 		}
 		if errors.Is(err, service.ErrUnauthorized) {
 			MustWriteError(w, http.StatusForbidden, err, h.logger)
+			return
 		}
 		MustWriteError(
 			w, http.StatusInternalServerError,

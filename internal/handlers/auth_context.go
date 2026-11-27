@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net/http"
 
 	"github.com/Grivvus/ym/internal/service"
@@ -48,7 +49,8 @@ func requireCurrentUser(w http.ResponseWriter, r *http.Request, targetUserID int
 }
 
 func requireSuperuser(
-	w http.ResponseWriter, r *http.Request, auth service.AuthService,
+	w http.ResponseWriter, r *http.Request,
+	auth service.AuthService, logger *slog.Logger,
 ) bool {
 	user, authenticated := requireAuthenticatedUserID(w, r)
 	if !authenticated {
@@ -63,6 +65,9 @@ func requireSuperuser(
 			_ = WriteError(w, http.StatusForbidden, err)
 			return false
 		}
+		_ = WriteError(w, http.StatusInternalServerError, err)
+		logger.Warn("unexpected error type from AuthorizeSuperuser", "err", err)
+		return false
 	}
 	return true
 }

@@ -68,6 +68,7 @@ func (h ArtistHandlers) GetAllArtists(
 	}
 	if err != nil {
 		MustWriteError(w, http.StatusInternalServerError, err, h.logger)
+		return
 	}
 	err = WriteJSON(w, http.StatusOK, artists)
 	if err != nil {
@@ -110,7 +111,7 @@ func (h ArtistHandlers) GetArtist(w http.ResponseWriter, r *http.Request, artist
 }
 
 func (h ArtistHandlers) UpdateArtist(w http.ResponseWriter, r *http.Request, artistID int32) {
-	if !requireSuperuser(w, r, h.authService) {
+	if !requireSuperuser(w, r, h.authService, h.logger) {
 		return
 	}
 

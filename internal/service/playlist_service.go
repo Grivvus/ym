@@ -95,7 +95,7 @@ func (s *PlaylistService) Create(
 	}
 	defer func() { _ = f.Close() }()
 
-	err = s.UploadCover(ctx, ret.PlaylistId, playlist.OwnerID, f)
+	err = s.UploadCover(ctx, playlist.OwnerID, playlist.ID, f)
 	if err != nil {
 		ret.CoverUploaded = false
 	}
